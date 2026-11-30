@@ -388,7 +388,7 @@ void Draw_Screen_NhanVien(Vector2 mousePos, bool Clicked, QLNV *QL)
     }
     if (Clicked && !blockBackground)
     {
-        XuLyCombo(comboSortTT, isSortTTOpen, selectedSortTTIndex, nSort + 1, mousePos, Clicked);
+        XuLyCombo(comboSortTT, isSortTTOpen, selectedSortTTIndex, nSortTT + 1, mousePos, Clicked);
     }
     if (selectedSortIndex != 0 && selectedSortTTIndex != 0 &&
         (selectedSortIndex != lastSortIdx || selectedSortTTIndex != lastSortTTIdx))
@@ -931,6 +931,13 @@ void Draw_Screen_NhanVien(Vector2 mousePos, bool Clicked, QLNV *QL)
                             if (ngayVaoLam > Date::DateHienTai())
                                 throw string("Ngày vào làm không được lớn hơn ngày hiện tại!");
 
+                            Node<ChamCong> *cc = QL->get_DB()->get_ListCC()->get_header()->Next;
+                            while (cc != nullptr)
+                            {
+                                if (cc->Data != nullptr && cc->Data->get_NV() == oldEmp)
+                                    cc->Data->set_NV(nv);
+                                cc = cc->Next;
+                            }
                             QL->XoaEmployee(oldEmp);
                             QL->ThemEmployee(nv); // KHÔNG delete nv
                         }

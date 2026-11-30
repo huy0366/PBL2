@@ -239,6 +239,22 @@ void DataBase::Remove(Employee *e)
 {
     if (e == nullptr)
         return;
+
+    if (this->ListCC != nullptr)
+    {
+        Node<ChamCong> *cc = this->ListCC->get_header()->Next;
+        while (cc != nullptr)
+        {
+            Node<ChamCong> *next = cc->Next;
+            if (cc->Data != nullptr && cc->Data->get_NV() == e)
+            {
+                delete cc->Data;
+                this->ListCC->remove_item(cc);
+            }
+            cc = next;
+        }
+    }
+
     this->HashEmployee->erase(e->get_mnv(), FindID);
     if (e->get_LoaiNV() == "FullTime")
         --soFT;

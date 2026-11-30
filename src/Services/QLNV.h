@@ -417,7 +417,7 @@ bool QLNV::XoaPhongBan(PhongBan *pb)
 {
 
     if (pb == nullptr)
-        throw string("Không tìm thấy phòng ban mã " + pb->get_MaPhongBan());
+        throw string("Không tìm thấy phòng ban mã ");
     int n = DemNVThamChieuPB(pb);
     if (n > 0)
         throw string("Không thể xóa phòng ban mã " + pb->get_MaPhongBan() + ": còn " + to_string(n) + " nhân viên");
@@ -429,7 +429,7 @@ bool QLNV::XoaChucVu(ChucVu *cv)
 {
 
     if (cv == nullptr)
-        throw string("Không tìm thấy chức vụ mã " + cv->get_MaChucVu());
+        throw string("Không tìm thấy chức vụ mã ");
     int n = DemNVThamChieuCV(cv);
     if (n > 0)
         throw string("Không thể xóa chức vụ mã " + cv->get_MaChucVu() + ": còn " + to_string(n) + " nhân viên");
@@ -441,7 +441,7 @@ bool QLNV::XoaViTri(ViTriViecLam *vt)
 {
 
     if (!vt)
-        throw string("Không tìm thấy vị trí mã " + vt->get_MaVTVL());
+        throw string("Không tìm thấy vị trí mã ");
     int n = DemNVThamChieuVT(vt);
     if (n > 0)
         throw string("Không thể xóa vị trí " + vt->get_MaVTVL() + ": còn " + to_string(n) + " nhân viên");
