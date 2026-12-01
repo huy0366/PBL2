@@ -63,6 +63,7 @@ public:
     void Repair(MucLuong *);
     void Repair(Employee *);
     void Repair(ChamCong *);
+    void Repair_TruongPhong(PhongBan *, Employee *);
 
     // lấy list
     List<PhongBan> *get_ListPB();
@@ -153,6 +154,8 @@ void DataBase::Insert(MucLuong *ml, Node<MucLuong> *p)
 }
 void DataBase::Insert(Employee *e, Node<Employee> *p)
 {
+    if (e->get_ChucVu()->get_MaChucVu() == "CV10" && e->get_PhongBan()->get_TruongPhong() == nullptr)
+        e->get_PhongBan()->set_TruongPhong(e);
     if (e != nullptr)
     {
         if (p == nullptr)
@@ -421,7 +424,10 @@ void DataBase::Repair(Employee *e)
     e_old->set_sex(e->get_sex());
     e_old->set_NgaySinh(e->get_NgaySinh());
     e_old->set_NgayLamViec(e->get_NgayLamViec());
+    e_old->get_PhongBan()->set_TruongPhong(nullptr);
     e_old->set_PhongBan(e->get_PhongBan());
+    if (e->get_ChucVu()->get_MaChucVu() == "CV10")
+        e->get_PhongBan()->set_TruongPhong(e);
     e_old->set_ChucVu(e->get_ChucVu());
     e_old->set_ViTri(e->get_ViTri());
     e_old->set_BacViTri(e->get_BacViTri());
@@ -431,7 +437,6 @@ void DataBase::Repair(Employee *e)
         if (FullTime *ft_new = dynamic_cast<FullTime *>(e))
         {
             ft_old->set_HeSo(ft_old->tinhHS());
-            cout << "HeSo sau khi sửa: " << ft_old->tinhHS() << endl;
         }
     }
 
@@ -453,6 +458,18 @@ void DataBase::Repair(ChamCong *cc)
     cc_old->set_TrangThai(cc->get_TrangThai());
     cc_old->set_SoGio(cc->get_SoGio());
     cc_old->set_GhiChu(cc->get_GhiChu());
+}
+
+void DataBase::Repair_TruongPhong(PhongBan *PB, Employee *E)
+{
+    if (E->get_LoaiNV() == "PT")
+    {
+        throw "Khong the lam truong phong";
+    }
+    else
+    {
+        PB->set_TruongPhong(E);
+    }
 }
 
 List<PhongBan> *DataBase::get_ListPB()
@@ -489,11 +506,12 @@ void DataBase::ReadFilePB(const string &filePath)
     string line;
     while (getline(file, line))
     {
-        string maPB, tenPB, ngay;
+        string maPB, tenPB, ngay, maNV;
         stringstream ss(line);
         getline(ss, maPB, '\t');
         getline(ss, tenPB, '\t');
         getline(ss, ngay, '\t');
+        getline(ss, maNV, '\t');
         Date ngayTL(ngay);
         this->Insert(new PhongBan(maPB, tenPB, ngayTL));
     }

@@ -90,7 +90,8 @@ void Draw_Screen_NhanVien(Vector2 mousePos, bool Clicked, QLNV *QL)
 
     // Lấy thao tác lăn chuột và cộng dồn vào scrollY
     float wheel = GetMouseWheelMove(); // Lăn chuột xuống trả về -1 ngược lại lên
-    if (!blockBackground && wheel != 0.0f)
+    bool anyComboOpen = isChucVuOpen || isPhongOpen || isSortOpen || isSortTTOpen;
+    if (!blockBackground && !anyComboOpen && wheel != 0.0f)
     {
         scrollY += wheel * scrollSpeed;
     }
@@ -105,7 +106,7 @@ void Draw_Screen_NhanVien(Vector2 mousePos, bool Clicked, QLNV *QL)
     int fontSize = 24;    // Kích thước chữ chuẩn đồng bộ với Chấm Công
 
     // Tọa độ X của từng cột (Bạn cần tinh chỉnh các số này cho vừa với màn hình)
-    float colX[] = {350.f, 470.f, 790.f, 930.f, 1055.f, 1290.f, 1490.f, 1700.f};
+    float colX[] = {350.f, 470.f, 790.f, 930.f, 1055.f, 1200.f, 1490.f, 1700.f};
     // lấy tiêu chí so sánh khi in
 
     int nPB = QL->get_DB()->get_ListPB()->get_size();
@@ -846,7 +847,6 @@ void Draw_Screen_NhanVien(Vector2 mousePos, bool Clicked, QLNV *QL)
                         throw string("Vui lòng chọn ngày vào làm!");
                     Date ngaySinh(dayNS, monthNS, yearNS);
                     Date ngayVaoLam(dayNVL, monthNVL, yearNVL);
-
                     string mnv = MaNhanVienInput;
                     string ten = HovaTenInput;
                     string gioiTinh = dsGT[selGT];
@@ -919,32 +919,9 @@ void Draw_Screen_NhanVien(Vector2 mousePos, bool Clicked, QLNV *QL)
                     }
                     else
                     {
+                        // sửa
                         bool doiLoai = (!oldLaFT && selLoai == 0); // PartTime -> FullTime
-                        if (doiLoai)
-                        {
-                            // kiểm tra trước khi xóa và thêm lại
-                            int tuoi = yearNVL - yearNS;
-                            if (year - yearNS < 18 || year - yearNS > 60)
-                                throw string("Tuổi nhân viên không hợp lệ!");
-                            if (tuoi < 18)
-                                throw string("Tuổi tính đến ngày vào làm chưa đủ 18!");
-                            if (ngayVaoLam > Date::DateHienTai())
-                                throw string("Ngày vào làm không được lớn hơn ngày hiện tại!");
-
-                            Node<ChamCong> *cc = QL->get_DB()->get_ListCC()->get_header()->Next;
-                            while (cc != nullptr)
-                            {
-                                if (cc->Data != nullptr && cc->Data->get_NV() == oldEmp)
-                                    cc->Data->set_NV(nv);
-                                cc = cc->Next;
-                            }
-                            QL->XoaEmployee(oldEmp);
-                            QL->ThemEmployee(nv); // KHÔNG delete nv
-                        }
-                        else
-                        {
-                            QL->SuaEmployee(nv);
-                        }
+                        QL->SuaEmployee(nv, doiLoai);
                         nv = nullptr;
                         QL->get_DB()->SaveFileEmployee();
                         HienThongBao("Cập nhật thông tin thành công!", false);

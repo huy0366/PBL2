@@ -1,5 +1,14 @@
-CV01	Giám Đốc	5000000
-CV02	Trưởng Phòng	3000000
-CV03	Phó Phòng	2000000
-CV04	Tổ Trưởng	1000000
-CV05	Nhân Viên	0
+CV01	Tổng Giám đốc	20000000
+CV02	Phó Tổng Giám đốc	15000000
+CV03	Giám đốc Vận hành	10000000
+CV04	Giám đốc Tài chính	10000000
+CV05	Giám đốc Marketing	10000000
+CV06	Giám đốc Công nghệ	10000000
+CV07	Giám đốc Nhân sự	8000000
+CV08	Giám đốc Thương mại	8000000
+CV09	Giám đốc Pháp lý	8000000
+CV10	Trưởng phòng	5000000
+CV11	Phó phòng	3000000
+CV12	Trưởng nhóm	2000000
+CV13	Chuyên viên	500000
+CV14	Nhân viên	0

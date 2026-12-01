@@ -75,6 +75,7 @@ private:
             return false;
         return current->TinhLuong(x) > current->TinhLuong(y);
     }
+
     bool CheckEmployee(Employee *); // có hợp lệ không, không thì throw (LƯU Ý: chưa check trùng)
     bool CheckPhongBan(PhongBan *);
     bool CheckChucVu(ChucVu *);
@@ -84,6 +85,7 @@ private:
 public:
     QLNV(/* args */);
 
+    static bool LaChucVuMacDinh(const string &);
     // đếm nv
     int DemNVThamChieuPB(PhongBan *);
     int DemNVThamChieuCV(ChucVu *);
@@ -102,7 +104,7 @@ public:
     bool XoaViTri(ViTriViecLam *);
     bool XoaMucLuong(MucLuong *);
     // sửa
-    bool SuaEmployee(Employee *);
+    bool SuaEmployee(Employee *, const int & = 0); // 0 là không chỉ loại nv, 1 là chỉ loại nv part qua full
     bool SuaChucVu(ChucVu *);
     bool SuaPhongBan(PhongBan *);
     bool SuaVTVL(ViTriViecLam *);
@@ -180,6 +182,18 @@ double QLNV::lcb(Employee *e) const
 }
 inline QLNV *QLNV::current = nullptr;
 inline string QLNV::loaiLoc = "";
+
+bool QLNV::LaChucVuMacDinh(const string &maCV)
+{
+    for (int i = 1; i <= 14; i++)
+    {
+        string ma = (i < 10) ? ("CV0" + to_string(i)) : ("CV" + to_string(i));
+        if (maCV == ma)
+            return true;
+    }
+    return false;
+}
+
 bool QLNV::CheckEmployee(Employee *e)
 {
     if (e == nullptr)
@@ -192,8 +206,35 @@ bool QLNV::CheckEmployee(Employee *e)
         throw string("Chưa chọn giới tính!");
     if (e->get_PhongBan() == nullptr)
         throw string("Chưa chọn phòng ban!");
+    if (e->get_PhongBan()->get_TruongPhong() == nullptr && e->get_ChucVu()->get_MaChucVu() != "CV10")
+        throw "Phòng ban này chưa có trưởng phòng. Vui lòng chọn trưởng phòng cho phòng ban " + e->get_PhongBan()->get_TenPhongBan();
+
+    if (e->get_PhongBan()->get_TruongPhong() != nullptr && e->get_ChucVu()->get_MaChucVu() == "CV10")
+        throw "Phòng ban này đã có trưởng phòng";
+
     if (e->get_ChucVu() == nullptr)
         throw string("Chưa chọn chức vụ!");
+
+    string maCV = e->get_ChucVu()->get_MaChucVu();
+    bool laGiamDoc = (maCV == "CV01") ||
+                     (maCV.size() == 4 && maCV.substr(0, 3) == "CV0" && maCV[3] >= '3' && maCV[3] <= '9');
+
+    if (laGiamDoc)
+    {
+        Node<Employee> *p = DB->get_ListEmployee()->get_header()->Next;
+        while (p != nullptr)
+        {
+            if (p->Data != nullptr &&
+                p->Data->get_ChucVu() == e->get_ChucVu() &&
+                p->Data->get_mnv() != e->get_mnv())
+            {
+                throw string("Chức vụ " + e->get_ChucVu()->get_TenChucVu() +
+                             " chỉ được có 1 nhân viên (đã có " + p->Data->get_mnv() + ")!");
+            }
+            p = p->Next;
+        }
+    }
+
     if (e->get_ViTri() == nullptr)
         throw string("Chưa chọn vị trí việc làm!");
     int tuoi = (this->ngayHienTai - e->get_NgaySinh()).get_year();
@@ -427,7 +468,8 @@ bool QLNV::XoaPhongBan(PhongBan *pb)
 }
 bool QLNV::XoaChucVu(ChucVu *cv)
 {
-
+    if (LaChucVuMacDinh(cv->get_MaChucVu()))
+        throw string("Không thể xóa chức vụ mặc định (" + cv->get_MaChucVu() + ")!");
     if (cv == nullptr)
         throw string("Không tìm thấy chức vụ mã ");
     int n = DemNVThamChieuCV(cv);
@@ -471,17 +513,37 @@ bool QLNV::XoaMucLuong(MucLuong *ml)
     return true;
 }
 
-bool QLNV::SuaEmployee(Employee *e)
+bool QLNV::SuaEmployee(Employee *e, const int &loai)
 {
-
     CheckEmployee(e);
-    DB->Repair(e);
+    if (loai == 0) // không sửa loại nv
+    {
+        DB->Repair(e);
+    }
+    else
+    {
+        Employee *oldEmp = this->TimTheoMa(e->get_mnv());
+        Node<ChamCong> *cc = this->get_DB()->get_ListCC()->get_header()->Next;
+        while (cc != nullptr)
+        {
+            if (cc->Data != nullptr && cc->Data->get_NV() == oldEmp)
+                cc->Data->set_NV(e);
+            cc = cc->Next;
+        }
+        this->XoaEmployee(oldEmp);
+        this->ThemEmployee(e);
+    }
     return 1;
 }
 bool QLNV::SuaChucVu(ChucVu *cv)
 {
-
     CheckChucVu(cv);
+    ChucVu *cvOld = DB->FindCV(cv->get_MaChucVu());
+    if (cvOld != nullptr && LaChucVuMacDinh(cv->get_MaChucVu()) &&
+        cv->get_TenChucVu() != cvOld->get_TenChucVu())
+    {
+        throw string("Không được phép sửa tên chức vụ mặc định (" + cv->get_MaChucVu() + ")!");
+    }
     DB->Repair(cv);
     return 1;
 }

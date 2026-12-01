@@ -6,6 +6,7 @@
 #include <string>
 #include <sstream>
 #include <iomanip>
+#include <vector>
 
 using namespace std;
 
@@ -697,35 +698,81 @@ inline bool CheckEmployee(Employee *emp, const string &maCV, const string &maPB,
     return true;
 }
 
+constexpr int MAX_COMBO_VISIBLE = 4;
+
+struct ComboScrollState
+{
+    float x, y, w, h;
+    float offsetY;
+};
+
+inline float &ComboScrollOffset(Rectangle combo)
+{
+    static vector<ComboScrollState> states;
+    static int lastGen = -1;
+    if (lastGen != g_resetGen)
+    {
+        states.clear();
+        lastGen = g_resetGen;
+    }
+    for (size_t i = 0; i < states.size(); i++)
+    {
+        if (states[i].x == combo.x && states[i].y == combo.y &&
+            states[i].w == combo.width && states[i].h == combo.height)
+            return states[i].offsetY;
+    }
+    states.push_back({combo.x, combo.y, combo.width, combo.height, 0.0f});
+    return states.back().offsetY;
+}
+
+inline Rectangle GetComboMenuRect(Rectangle combo, int count)
+{
+    int visibleCount = (count > MAX_COMBO_VISIBLE) ? MAX_COMBO_VISIBLE : count;
+    if (visibleCount < 0)
+        visibleCount = 0;
+    return {combo.x, combo.y + combo.height + 3.0f, combo.width, visibleCount * combo.height};
+}
+
+inline float GetComboMaxScroll(Rectangle combo, int count)
+{
+    return (count > MAX_COMBO_VISIBLE) ? (count - MAX_COMBO_VISIBLE) * combo.height : 0.0f;
+}
+
 inline void XuLyCombo(Rectangle combo, bool &isOpen, int &selected, int count,
                       Vector2 mousePos, bool Clicked)
 {
     if (!Clicked)
         return;
 
+    float &scrollY = ComboScrollOffset(combo);
     if (isOpen)
     {
-        bool clickedInsideList = false;
-        for (int i = 0; i < count; i++)
+        Rectangle menuBox = GetComboMenuRect(combo, count);
+        float maxScroll = GetComboMaxScroll(combo, count);
+        if (scrollY < 0.0f)
+            scrollY = 0.0f;
+        if (scrollY > maxScroll)
+            scrollY = maxScroll;
+
+        if (CheckCollisionPointRec(mousePos, menuBox))
         {
-            Rectangle itemRect = {combo.x, combo.y + combo.height + (i * combo.height), combo.width, combo.height};
-            if (CheckCollisionPointRec(mousePos, itemRect))
+            for (int i = 0; i < count; i++)
             {
-                selected = i;
-                isOpen = false;
-                clickedInsideList = true;
-                break;
+                Rectangle itemRect = {menuBox.x, menuBox.y + (i * combo.height) - scrollY, menuBox.width, combo.height};
+                if (CheckCollisionPointRec(mousePos, itemRect))
+                {
+                    selected = i;
+                    break;
+                }
             }
         }
         isOpen = false;
-        if (!clickedInsideList && !CheckCollisionPointRec(mousePos, combo))
-        {
-            isOpen = false;
-        }
+        scrollY = 0.0f;
     }
     else if (CheckCollisionPointRec(mousePos, combo))
     {
         isOpen = true;
+        scrollY = 0.0f;
     }
 }
 
@@ -765,20 +812,33 @@ inline void VeDanhSachCombo(Rectangle combo, bool isOpen, string items[], int co
         return;
 
     float itemHeight = combo.height;
-    float startY = combo.y + combo.height + 3.0f;
-    float totalHeight = count * itemHeight;
+    Rectangle menuBox = GetComboMenuRect(combo, count);
+    float maxScroll = GetComboMaxScroll(combo, count);
+    float &scrollY = ComboScrollOffset(combo);
 
-    Rectangle menuBox = {combo.x, startY, combo.width, totalHeight};
+    if (maxScroll > 0.0f && (CheckCollisionPointRec(mousePos, menuBox) || CheckCollisionPointRec(mousePos, combo)))
+    {
+        float wheel = GetMouseWheelMove();
+        if (wheel != 0.0f)
+            scrollY -= wheel * itemHeight;
+    }
+    if (scrollY < 0.0f)
+        scrollY = 0.0f;
+    if (scrollY > maxScroll)
+        scrollY = maxScroll;
 
     DrawRectangleRounded({menuBox.x + 2, menuBox.y + 3, menuBox.width, menuBox.height}, 0.15f, 6, Fade(BLACK, 0.08f));
     DrawRectangleRounded(menuBox, 0.15f, 6, WHITE);
-    DrawRectangleRoundedLinesEx(menuBox, 0.15f, 6, 1.2f, Color{210, 218, 230, 255});
 
+    bool isMouseInMenu = CheckCollisionPointRec(mousePos, menuBox);
+    BeginScissorMode((int)menuBox.x, (int)menuBox.y, (int)menuBox.width, (int)menuBox.height);
     for (int i = 0; i < count; i++)
     {
-        Rectangle itemRect = {combo.x, startY + (i * itemHeight), combo.width, itemHeight};
-        bool isHover = CheckCollisionPointRec(mousePos, itemRect);
+        Rectangle itemRect = {menuBox.x, menuBox.y + (i * itemHeight) - scrollY, menuBox.width, itemHeight};
+        if (itemRect.y + itemHeight <= menuBox.y || itemRect.y >= menuBox.y + menuBox.height)
+            continue;
 
+        bool isHover = isMouseInMenu && CheckCollisionPointRec(mousePos, itemRect);
         if (isHover)
         {
             DrawRectangleRounded(itemRect, 0.12f, 4, Color{242, 240, 255, 255});
@@ -789,9 +849,23 @@ inline void VeDanhSachCombo(Rectangle combo, bool isOpen, string items[], int co
 
         if (i < count - 1)
         {
-            DrawLine(itemRect.x + 8, itemRect.y + itemHeight, itemRect.x + itemRect.width - 8, itemRect.y + itemHeight, Color{240, 243, 248, 255});
+            DrawLine((int)(itemRect.x + 8), (int)(itemRect.y + itemHeight), (int)(itemRect.x + itemRect.width - 8), (int)(itemRect.y + itemHeight), Color{240, 243, 248, 255});
         }
     }
+    EndScissorMode();
+
+    if (maxScroll > 0.0f)
+    {
+        float trackH = menuBox.height - 12.0f;
+        float thumbH = (MAX_COMBO_VISIBLE / (float)count) * trackH;
+        if (thumbH < 20.0f)
+            thumbH = 20.0f;
+        float thumbY = menuBox.y + 6.0f + (scrollY / maxScroll) * (trackH - thumbH);
+        DrawRectangleRounded({menuBox.x + menuBox.width - 8.0f, menuBox.y + 6.0f, 4.0f, trackH}, 1.0f, 4, Color{232, 236, 244, 255});
+        DrawRectangleRounded({menuBox.x + menuBox.width - 8.0f, thumbY, 4.0f, thumbH}, 1.0f, 4, Color{160, 172, 195, 255});
+    }
+
+    DrawRectangleRoundedLinesEx(menuBox, 0.15f, 6, 1.2f, Color{210, 218, 230, 255});
 }
 
 inline int TimIndex(string ds[], int n, const string &key)

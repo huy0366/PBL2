@@ -1447,7 +1447,8 @@ void Draw_Screen_BL_FullTime(Vector2 mousePos, bool Clicked, QLNV *QL)
     }
 
     float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f)
+    bool anyComboOpen1 = isChucVuOpen1 || isPhongOpen1 || isSortOpen1;
+    if (!isOpenChiTiet && !anyComboOpen1 && wheel != 0.0f)
         scrollY += wheel * scrollSpeed;
     if (scrollY > 0.0f)
         scrollY = 0.0f;
@@ -2083,7 +2084,8 @@ void Draw_Screen_BL_PartTime(Vector2 mousePos, bool Clicked, QLNV *QL)
     }
 
     float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f)
+    bool anyComboOpen2 = isChucVuOpen2 || isPhongOpen2 || isSortOpen2;
+    if (!isOpenChiTiet2 && !anyComboOpen2 && wheel != 0.0f)
         scrollY += wheel * scrollSpeed;
     if (scrollY > 0.0f)
         scrollY = 0.0f;

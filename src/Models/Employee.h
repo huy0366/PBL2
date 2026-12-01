@@ -46,7 +46,7 @@ public:
     string get_MaViTri() const;
 
     void set_PhongBan(PhongBan *);
-    PhongBan *get_PhongBan() const;
+    PhongBan *get_PhongBan();
     string get_MaPhongBan() const;
 
     void set_NgayLamViec(const Date &);
@@ -139,7 +139,7 @@ void Employee::set_PhongBan(PhongBan *pb)
 {
     this->PB = pb;
 }
-PhongBan *Employee::get_PhongBan() const
+PhongBan *Employee::get_PhongBan()
 {
     return this->PB;
 }

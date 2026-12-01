@@ -9,6 +9,7 @@ private:
     string MaPhongBan, TenPhongBan;
     Date NgayThanhLap;
     List<Employee> *L;
+    Employee *TruongPhong;
     int nam, nu;
 
 public:
@@ -21,6 +22,8 @@ public:
     string get_TenPhongBan() const;
     void set_NgayThanhLap(const Date &);
     Date get_NgayThanhLap() const;
+    void set_TruongPhong(Employee *);
+    Employee *get_TruongPhong() const;
     int get_nam() const;
     int get_nu() const;
 
@@ -38,6 +41,7 @@ PhongBan::PhongBan(const string &ma, const string &name, const Date &d)
     this->MaPhongBan = ma;
     this->TenPhongBan = name;
     this->NgayThanhLap = d;
+    this->TruongPhong = nullptr;
     this->L = new List<Employee>();
     nam = nu = 0;
 }
@@ -45,7 +49,6 @@ PhongBan::~PhongBan()
 {
     delete L;
 }
-
 void PhongBan::set_MaPhongBan(const string &ma)
 {
     this->MaPhongBan = ma;
@@ -70,6 +73,14 @@ void PhongBan::set_NgayThanhLap(const Date &d)
 Date PhongBan::get_NgayThanhLap() const
 {
     return this->NgayThanhLap;
+}
+void PhongBan::set_TruongPhong(Employee *E)
+{
+    this->TruongPhong = E;
+}
+Employee *PhongBan::get_TruongPhong() const
+{
+    return this->TruongPhong;
 }
 List<Employee> *PhongBan::get_ListNV()
 {

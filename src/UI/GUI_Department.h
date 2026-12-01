@@ -12,7 +12,7 @@ void Draw_Screen_PhongBan(Vector2 mousePos, bool Clicked, QLNV *QL)
     bool doReset = (s_gen != g_resetGen);
     s_gen = g_resetGen;
 
-    static bool isMaPhongBanActive = false; // Trạng thái: ô có đang được click vào không
+    static bool isMaPhongBanActive = false;  // Trạng thái: ô có đang được click vào không
     static bool isTenPhongBanActive = false; // Trạng thái: ô có đang được click vào không
     static bool isOpenCalendar = false;
     static bool OpenThem = false;
@@ -215,16 +215,17 @@ void Draw_Screen_PhongBan(Vector2 mousePos, bool Clicked, QLNV *QL)
     int fontSize = 24;              // Kích thước chữ chuẩn đồng bộ với Chấm Công
 
     // Tọa độ X của từng cột (Bạn cần tinh chỉnh các số này cho vừa với màn hình)
-    int colX[] = {350, 600, 900, 1250, 1400, 1500};
+    int colX[] = {350, 600, 900, 1150, 1400, 1550, 1650};
 
     // 1. VẼ TIÊU ĐỀ CỘT (Header)
     float lech = OpenXoa ? 30.f : 0.f;
     DrawTextEx(myFont, "Mã Phòng Ban", {colX[0] + lech, (float)startY}, fontSize, 1, DARKGRAY);
     DrawTextEx(myFont, "Tên Phòng Ban", {colX[1] + lech, (float)startY}, fontSize, 1, DARKGRAY);
     DrawTextEx(myFont, "Ngày Thành Lập", {colX[2] + lech, (float)startY}, fontSize, 1, DARKGRAY);
-    DrawTextEx(myFont, "Số Lượng", {colX[3] + lech, (float)startY}, fontSize, 1, DARKGRAY);
-    DrawTextEx(myFont, "Nam", {colX[4] + lech, (float)startY}, fontSize, 1, DARKGRAY);
-    DrawTextEx(myFont, "Nữ", {colX[5] + lech, (float)startY}, fontSize, 1, DARKGRAY);
+    DrawTextEx(myFont, "Mã Trưởng Phòng", {colX[3] + lech, (float)startY}, fontSize, 1, DARKGRAY);
+    DrawTextEx(myFont, "Số Lượng", {colX[4] + lech, (float)startY}, fontSize, 1, DARKGRAY);
+    DrawTextEx(myFont, "Nam", {colX[5] + lech, (float)startY}, fontSize, 1, DARKGRAY);
+    DrawTextEx(myFont, "Nữ", {colX[6] + lech, (float)startY}, fontSize, 1, DARKGRAY);
 
     // Kẻ đường gạch ngang dưới tiêu đề
     DrawLine(startX, startY + 30, 1900, startY + 30, LIGHTGRAY);
@@ -254,6 +255,7 @@ void Draw_Screen_PhongBan(Vector2 mousePos, bool Clicked, QLNV *QL)
         string name = current->Data->get_TenPhongBan();
         string NTL = current->Data->get_NgayThanhLap().ToString();
         int size = current->Data->get_ListNV()->get_size();
+        string matp = current->Data->get_TruongPhong() == nullptr ? "nullpptr" : current->Data->get_TruongPhong()->get_mnv();
         string pb_size = to_string(size);
         string nam = to_string(current->Data->get_nam());
         string nu = to_string(current->Data->get_nu());
@@ -338,9 +340,10 @@ void Draw_Screen_PhongBan(Vector2 mousePos, bool Clicked, QLNV *QL)
         DrawTextEx(myFont, mpb.c_str(), {colX[0] + lech, currentY}, fontSize, 1, BLACK);
         DrawTextEx(myFont, name.c_str(), {colX[1] + lech, currentY}, fontSize, 1, BLACK);
         DrawTextEx(myFont, NTL.c_str(), {colX[2] + lech, currentY}, fontSize, 1, BLACK);
-        DrawTextEx(myFont, pb_size.c_str(), {colX[3] + lech, currentY}, fontSize, 1, BLACK);
-        DrawTextEx(myFont, nam.c_str(), {colX[4] + lech, currentY}, fontSize, 1, BLACK);
-        DrawTextEx(myFont, nu.c_str(), {colX[5] + lech, currentY}, fontSize, 1, BLACK);
+        DrawTextEx(myFont, matp.c_str(), {colX[3] + lech, currentY}, fontSize, 1, BLACK);
+        DrawTextEx(myFont, pb_size.c_str(), {colX[4] + lech, currentY}, fontSize, 1, BLACK);
+        DrawTextEx(myFont, nam.c_str(), {colX[5] + lech, currentY}, fontSize, 1, BLACK);
+        DrawTextEx(myFont, nu.c_str(), {colX[6] + lech, currentY}, fontSize, 1, BLACK);
         DrawLine(startX, currentY + 30, GetScreenWidth() - 20, currentY + 30, Fade(LIGHTGRAY, 0.5f));
 
         currentY += rowHeight;
@@ -1237,4 +1240,3 @@ void Draw_Screen_Deparment(QLNV *QL)
         Draw_Screen_ChucVu(mousePos, Clicked, QL);
     }
 }
-
