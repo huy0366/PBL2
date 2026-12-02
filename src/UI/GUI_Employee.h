@@ -1492,6 +1492,8 @@ void Draw_Screen_VTVL(Vector2 mousePos, bool Clicked, QLNV *QL)
         }
         else if (Clicked && CheckCollisionPointRec(mousePos, btnSuaViTri))
         {
+            if (selVT == nullptr)
+                throw "Chưa chọn nhân viên để sửa";
             OpenSua = true;
             isMaVTActive = false;
             isTenVTActive = true;

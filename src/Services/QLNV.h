@@ -206,16 +206,16 @@ bool QLNV::CheckEmployee(Employee *e)
         throw string("Chưa chọn giới tính!");
     if (e->get_PhongBan() == nullptr)
         throw string("Chưa chọn phòng ban!");
-    if (e->get_PhongBan()->get_TruongPhong() == nullptr && e->get_ChucVu()->get_MaChucVu() != "CV10")
-        throw "Phòng ban này chưa có trưởng phòng. Vui lòng chọn trưởng phòng cho phòng ban " + e->get_PhongBan()->get_TenPhongBan();
-
-    if (e->get_PhongBan()->get_TruongPhong() != nullptr && e->get_ChucVu()->get_MaChucVu() == "CV10")
-        throw "Phòng ban này đã có trưởng phòng";
-
     if (e->get_ChucVu() == nullptr)
         throw string("Chưa chọn chức vụ!");
+    if (e->get_ViTri() == nullptr)
+        throw string("Chưa chọn vị trí việc làm!");
 
     string maCV = e->get_ChucVu()->get_MaChucVu();
+    if (e->get_PhongBan()->get_TruongPhong() != nullptr && maCV == "CV10")
+        if (e->get_PhongBan()->get_TruongPhong()->get_mnv() != e->get_mnv())
+            throw string("Phòng ban này đã có trưởng phòng!");
+
     bool laGiamDoc = (maCV == "CV01") ||
                      (maCV.size() == 4 && maCV.substr(0, 3) == "CV0" && maCV[3] >= '3' && maCV[3] <= '9');
 
@@ -235,15 +235,22 @@ bool QLNV::CheckEmployee(Employee *e)
         }
     }
 
-    if (e->get_ViTri() == nullptr)
-        throw string("Chưa chọn vị trí việc làm!");
+    if (e->get_NgaySinh().empty())
+        throw string("Ngày sinh không hợp lệ!");
+    if (e->get_NgayLamViec().empty())
+        throw string("Ngày vào làm không hợp lệ!");
+    if (e->get_NgaySinh() > ngayHienTai)
+        throw string("Ngày sinh không được lớn hơn ngày hiện tại!");
+    if (e->get_NgayLamViec() > ngayHienTai)
+        throw string("Ngày vào làm không được lớn hơn ngày hiện tại!");
+    if (e->get_NgayLamViec() < e->get_NgaySinh())
+        throw string("Ngày vào làm phải sau ngày sinh!");
+
     int tuoi = (this->ngayHienTai - e->get_NgaySinh()).get_year();
     if (tuoi < this->tuoiToiThieu)
         throw string("Nhân viên chưa đủ 18 tuổi!");
     if (tuoi > this->tuoiToiDa)
         throw string("Nhân viên vượt quá tuổi tối đa (60 tuổi)!");
-    if (e->get_NgayLamViec() > ngayHienTai)
-        throw string("Ngày vào làm không được lớn hơn ngày hiện tại!");
     if (e->get_BacViTri() < 1)
         throw string("Chưa chọn bậc lương!");
     if (e->get_BacViTri() > bacToiDa)
@@ -261,6 +268,8 @@ bool QLNV::CheckPhongBan(PhongBan *pb)
         throw string("Chưa nhập mã phòng ban!");
     if (pb->get_TenPhongBan().empty())
         throw string("Chưa nhập tên phòng ban!");
+    if (pb->get_NgayThanhLap().empty())
+        throw string("Vui lòng chọn ngày thành lập hợp lệ!");
     if (pb->get_NgayThanhLap() > Date::DateHienTai())
         throw string("Ngày thành lập lớn hơn ngày hiện tại!");
     return true;
@@ -472,6 +481,8 @@ bool QLNV::XoaChucVu(ChucVu *cv)
         throw string("Không thể xóa chức vụ mặc định (" + cv->get_MaChucVu() + ")!");
     if (cv == nullptr)
         throw string("Không tìm thấy chức vụ mã ");
+    if (LaChucVuMacDinh(cv->get_MaChucVu()))
+        throw string("Không thể xóa chức vụ mặc định (" + cv->get_MaChucVu() + ")!");
     int n = DemNVThamChieuCV(cv);
     if (n > 0)
         throw string("Không thể xóa chức vụ mã " + cv->get_MaChucVu() + ": còn " + to_string(n) + " nhân viên");

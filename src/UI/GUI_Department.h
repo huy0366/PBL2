@@ -419,10 +419,17 @@ void Draw_Screen_PhongBan(Vector2 mousePos, bool Clicked, QLNV *QL)
         }
         else if (Clicked && CheckCollisionPointRec(mousePos, btnSuaPhongBan))
         {
-            OpenSua = true;
-            isMaPhongBanActive = false;
-            isTenPhongBanActive = true;
-            isOpenCalendar = false;
+            if (selPB == nullptr)
+            {
+                HienThongBao("Vui lòng chọn 1 phòng ban để sửa!", true);
+            }
+            else
+            {
+                OpenSua = true;
+                isMaPhongBanActive = false;
+                isTenPhongBanActive = true;
+                isOpenCalendar = false;
+            }
         }
         else if (Clicked && CheckCollisionPointRec(mousePos, btnXoaPhongBan))
         {
@@ -658,10 +665,11 @@ void Draw_Screen_ChucVu(Vector2 mousePos, bool Clicked, QLNV *QL)
     DrawRectangleRounded(MaChucVu, 0.3f, 6, maActive ? Color{248, 250, 252, 255} : (OpenSua ? Color{240, 243, 246, 255} : WHITE));
     DrawRectangleRoundedLinesEx(MaChucVu, 0.3f, 6, 1.5f, maActive ? Color{50, 100, 220, 255} : LIGHTGRAY);
 
+    bool khoaTenCV = OpenSua && QLNV::LaChucVuMacDinh(MaChucVuInput);
     Rectangle TenChucVu = {MaChucVu.x, MaChucVu.y + 60, 300, 40};
     DrawTextEx(myFont, "Tên Chức Vụ:", {700.0f, TenChucVu.y + 7}, 22, 1, Color{50, 60, 75, 255});
-    bool tenActive = (OpenThem || OpenSua) && isTenChucVuActive;
-    DrawRectangleRounded(TenChucVu, 0.3f, 6, tenActive ? Color{248, 250, 252, 255} : WHITE);
+    bool tenActive = (OpenThem || (OpenSua && !khoaTenCV)) && isTenChucVuActive;
+    DrawRectangleRounded(TenChucVu, 0.3f, 6, tenActive ? Color{248, 250, 252, 255} : (khoaTenCV ? Color{240, 243, 246, 255} : WHITE));
     DrawRectangleRoundedLinesEx(TenChucVu, 0.3f, 6, 1.5f, tenActive ? Color{50, 100, 220, 255} : LIGHTGRAY);
 
     Rectangle PhucCap = {TenChucVu.x, TenChucVu.y + 60, 300, 40};
@@ -713,7 +721,7 @@ void Draw_Screen_ChucVu(Vector2 mousePos, bool Clicked, QLNV *QL)
         else if (OpenSua)
         {
             isMaChucVuActive = false; // Mã không được sửa
-            if (CheckCollisionPointRec(mousepos, TenChucVu))
+            if (!khoaTenCV && CheckCollisionPointRec(mousepos, TenChucVu))
             {
                 isTenChucVuActive = true;
                 isPhucCapActive = false;
@@ -987,10 +995,17 @@ void Draw_Screen_ChucVu(Vector2 mousePos, bool Clicked, QLNV *QL)
         }
         else if (Clicked && CheckCollisionPointRec(mousepos, btnSuaChucVu))
         {
-            OpenSua = true;
-            isMaChucVuActive = false;
-            isTenChucVuActive = true;
-            isPhucCapActive = false;
+            if (selCV == nullptr)
+            {
+                HienThongBao("Vui lòng chọn 1 chức vụ để sửa!", true);
+            }
+            else
+            {
+                OpenSua = true;
+                isMaChucVuActive = false;
+                isTenChucVuActive = true;
+                isPhucCapActive = false;
+            }
         }
         else if (Clicked && CheckCollisionPointRec(mousepos, btnXoa))
         {
@@ -1033,10 +1048,18 @@ void Draw_Screen_ChucVu(Vector2 mousePos, bool Clicked, QLNV *QL)
     }
     else if (OpenSua && selCV != nullptr)
     { // Ô nhập chữ chế độ sửa
-        DrawTextEx(myFont, MaChucVuInput, {MaChucVu.x + 10, MaChucVu.y + 9}, 22, 1, BLACK);
+        DrawTextEx(myFont, MaChucVuInput, {MaChucVu.x + 10, MaChucVu.y + 9}, 22, 1, DARKGRAY);
 
-        Typing(isTenChucVuActive, TenChucVuInput, letterCount_Ten, mousepos, TenChucVu);
-        HieuUngGo(isTenChucVuActive, TenChucVu, TenChucVuInput, 22);
+        if (khoaTenCV)
+        {
+            isTenChucVuActive = false;
+            DrawTextEx(myFont, TenChucVuInput, {TenChucVu.x + 10, TenChucVu.y + 9}, 22, 1, DARKGRAY);
+        }
+        else
+        {
+            Typing(isTenChucVuActive, TenChucVuInput, letterCount_Ten, mousepos, TenChucVu);
+            HieuUngGo(isTenChucVuActive, TenChucVu, TenChucVuInput, 22);
+        }
 
         Typing(isPhucCapActive, PhuCapInput, letterCount_PhuCap, mousepos, PhucCap);
         HieuUngGo(isPhucCapActive, PhucCap, PhuCapInput, 22);
@@ -1051,18 +1074,21 @@ void Draw_Screen_ChucVu(Vector2 mousePos, bool Clicked, QLNV *QL)
 
     if (isXacNhan)
     {
-        if (OpenThem)
+        bool phuCapHopLe = (PhuCapInput[0] != '\0' && strlen(PhuCapInput) <= 15);
+        for (int i = 0; phuCapHopLe && PhuCapInput[i] != '\0'; i++)
         {
-            double pc = 0.0;
-            try
-            {
-                pc = stod(PhuCapInput);
-            }
-            catch (...)
-            {
-                HienThongBao("Nhập sai loại kí tự không phải số", true);
-                pc = 0.0;
-            }
+            if (PhuCapInput[i] < '0' || PhuCapInput[i] > '9')
+                phuCapHopLe = false;
+        }
+
+        if (!phuCapHopLe)
+        {
+            HienThongBao("Phụ cấp phải là số nguyên không âm hợp lệ!", true);
+            isXacNhan = false;
+        }
+        else if (OpenThem)
+        {
+            long long pc = stoll(PhuCapInput);
             ChucVu *CVnew = new ChucVu(MaChucVuInput, TenChucVuInput, pc);
             try
             {
@@ -1071,6 +1097,7 @@ void Draw_Screen_ChucVu(Vector2 mousePos, bool Clicked, QLNV *QL)
             }
             catch (const string &loi)
             {
+                delete CVnew;
                 HienThongBao(loi, true);
             }
             needfill = false;
@@ -1085,7 +1112,8 @@ void Draw_Screen_ChucVu(Vector2 mousePos, bool Clicked, QLNV *QL)
         }
         else if (OpenSua && selCV != nullptr)
         {
-            ChucVu *CVtam = new ChucVu(selCV->get_MaChucVu(), TenChucVuInput, atoll(PhuCapInput));
+            long long pc = stoll(PhuCapInput);
+            ChucVu *CVtam = new ChucVu(selCV->get_MaChucVu(), TenChucVuInput, pc);
             try
             {
                 QL->SuaChucVu(CVtam);
@@ -1106,7 +1134,6 @@ void Draw_Screen_ChucVu(Vector2 mousePos, bool Clicked, QLNV *QL)
             letterCount_PhuCap = 0;
         }
     }
-
     if (isHuy && CheckCollisionPointRec(mousepos, btnHuy))
     {
         OpenSua = OpenThem = OpenXoa = isHuy = isXacNhan = false;

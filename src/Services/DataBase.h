@@ -273,12 +273,20 @@ void DataBase::Remove(Employee *e)
         }
         p = p->Next;
     }
+
     PhongBan *pb = e->get_PhongBan();
-    pb->XoaNV(e);
+    if (pb != nullptr)
+    {
+        if (pb->get_TruongPhong() == e)
+            pb->set_TruongPhong(nullptr);
+        pb->XoaNV(e);
+    }
     ViTriViecLam *vt = e->get_ViTri();
-    vt->XoaNV(e);
+    if (vt != nullptr)
+        vt->XoaNV(e);
     ChucVu *cv = e->get_ChucVu();
-    cv->XoaNV(e);
+    if (cv != nullptr)
+        cv->XoaNV(e);
 }
 void DataBase::Remove(ChamCong *cc)
 {
@@ -424,11 +432,23 @@ void DataBase::Repair(Employee *e)
     e_old->set_sex(e->get_sex());
     e_old->set_NgaySinh(e->get_NgaySinh());
     e_old->set_NgayLamViec(e->get_NgayLamViec());
-    e_old->get_PhongBan()->set_TruongPhong(nullptr);
+    // e_old->get_PhongBan()->set_TruongPhong(nullptr);
+    // e_old->set_PhongBan(e->get_PhongBan());
+    // if (e->get_ChucVu()->get_MaChucVu() == "CV10")
+    //     e->get_PhongBan()->set_TruongPhong(e);
+    // e_old->set_ChucVu(e->get_ChucVu());
+    PhongBan *pbOld = e_old->get_PhongBan();
+    if (pbOld != nullptr && pbOld->get_TruongPhong() == e_old)
+        pbOld->set_TruongPhong(nullptr);
+
     e_old->set_PhongBan(e->get_PhongBan());
-    if (e->get_ChucVu()->get_MaChucVu() == "CV10")
-        e->get_PhongBan()->set_TruongPhong(e);
     e_old->set_ChucVu(e->get_ChucVu());
+    if (e_old->get_PhongBan() != nullptr &&
+        e_old->get_ChucVu() != nullptr &&
+        e_old->get_ChucVu()->get_MaChucVu() == "CV10")
+    {
+        e_old->get_PhongBan()->set_TruongPhong(e_old);
+    }
     e_old->set_ViTri(e->get_ViTri());
     e_old->set_BacViTri(e->get_BacViTri());
     e_old->set_Thuong(e->get_Thuong());
